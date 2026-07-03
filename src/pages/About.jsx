@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import {
-  CalendarDays, Calculator, Briefcase, FileSpreadsheet, BookOpen,
+  CalendarDays, Calculator, Briefcase, FileSpreadsheet, BookOpen, HeartHandshake,
   Send, Mail, CheckCircle2, AlertCircle, MessageSquare, Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,8 @@ const FEATURES = [
   { icon: Calculator,   label: "Калькулятор зарплаты", desc: "Расчёт брутто → нетто, обратный расчёт нетто → брутто, вычеты ОПВ, ВОСМС, ИПН, алименты" },
   { icon: Briefcase,    label: "Калькулятор ИП", desc: "Упрощённая декларация (3%) и патент (1%) с учётом ОПВ, ОПВР, СО, ОСМС" },
   { icon: FileSpreadsheet, label: "Расчётная ведомость", desc: "Пакетный расчёт зарплаты по всем сотрудникам, выгрузка печатной формы в Excel" },
-  { icon: BookOpen,     label: "Справочник ставок", desc: "Актуальные ставки налогов, взносов и отчислений на 2026 год" },
+  { icon: BookOpen,        label: "Справочник ставок", desc: "Актуальные ставки налогов, взносов и отчислений на 2026 год" },
+  { icon: HeartHandshake, label: "Пособия", desc: "Расчёт пособия по безработице (ГФСС) и декретных выплат: выплата по Б&Р, пособие при рождении, уход до 1,5 лет" },
 ];
 
 function FeedbackForm() {
