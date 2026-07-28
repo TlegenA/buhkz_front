@@ -507,8 +507,8 @@ export default function CalculatorPage() {
         <link rel="canonical" href="https://buhbase.kz/calculator" />
       </Helmet>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Калькулятор</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="page-heading">Калькулятор</h1>
+        <p className="page-description">
           Расчёт зарплаты, отпускных и больничных по ставкам {new Date().getFullYear()} года
         </p>
       </div>

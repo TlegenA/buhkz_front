@@ -11,8 +11,8 @@ export default function PrivacyPage() {
       </Helmet>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Политика конфиденциальности</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Действует с 6 июля 2026 г. · Версия 1.0</p>
+        <h1 className="page-heading">Политика конфиденциальности</h1>
+        <p className="page-description text-sm">Действует с 6 июля 2026 г. · Версия 1.0</p>
       </div>
 
       <section className="space-y-3">

@@ -11,8 +11,8 @@ export default function TermsPage() {
       </Helmet>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Пользовательское соглашение</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Действует с 6 июля 2026 г.</p>
+        <h1 className="page-heading">Пользовательское соглашение</h1>
+        <p className="page-description text-sm">Действует с 6 июля 2026 г.</p>
       </div>
 
       <section className="space-y-3">

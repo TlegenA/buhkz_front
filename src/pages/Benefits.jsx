@@ -529,8 +529,8 @@ export default function BenefitsPage() {
       </Helmet>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Пособия</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="page-heading">Пособия</h1>
+        <p className="page-description">
           Расчёт социальных выплат по ставкам {new Date().getFullYear()} года
         </p>
       </div>

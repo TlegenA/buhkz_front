@@ -19,7 +19,7 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-sm bg-background border rounded-lg shadow-lg p-4 z-50">
+    <div className="fixed bottom-4 left-4 right-4 z-50 rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-2xl shadow-slate-950/15 backdrop-blur-xl md:left-auto md:right-6 md:max-w-md">
       <p className="text-sm text-muted-foreground leading-relaxed">
         Мы используем cookies для аналитики и корректной работы сайта. Подробнее в{" "}
         <Link to="/privacy" className="underline hover:text-foreground">
@@ -27,7 +27,7 @@ export function CookieBanner() {
         </Link>
         .
       </p>
-      <Button size="sm" className="mt-3" onClick={accept}>
+      <Button size="sm" className="mt-4" onClick={accept}>
         Принять
       </Button>
     </div>

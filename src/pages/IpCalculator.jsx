@@ -344,8 +344,8 @@ export default function IpCalculatorPage() {
         <link rel="canonical" href="https://buhbase.kz/ip" />
       </Helmet>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Инструменты для ИП</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="page-heading">Инструменты для ИП</h1>
+        <p className="page-description">
           Расчёт налогов ИП и контроль порога НДС на {new Date().getFullYear()} год
         </p>
       </div>

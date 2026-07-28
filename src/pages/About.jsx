@@ -98,7 +98,7 @@ function FeedbackForm() {
           onChange={(e) => set("message", e.target.value)}
           placeholder="Нашли ошибку, есть пожелание или вопрос — пишите..."
           rows={4}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+          className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm shadow-sm placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-sky-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-100"
         />
       </div>
 
@@ -139,7 +139,7 @@ export default function AboutPage() {
       </Helmet>
       {/* Заголовок */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">О проекте</h1>
+        <h1 className="page-heading">О проекте</h1>
         <p className="text-muted-foreground mt-2 leading-relaxed">
           <strong>BuhBase</strong> — бесплатный онлайн-сервис для бухгалтеров и предпринимателей Казахстана.
           Помогает быстро считать налоги, отслеживать дедлайны отчётности и формировать расчётные ведомости

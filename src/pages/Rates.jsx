@@ -51,28 +51,28 @@ function CurrentRates({ rates }) {
     <div className="space-y-6">
       {mrp && mzp && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <Card>
+          <Card className="overflow-hidden border-0 bg-gradient-to-br from-white to-sky-50/80 ring-1 ring-slate-200/70">
             <CardHeader className="pb-1">
               <CardDescription>МРП {year}</CardDescription>
-              <CardTitle className="text-2xl text-primary">{Number(mrp.value).toLocaleString("ru-KZ")} ₸</CardTitle>
+              <CardTitle className="text-2xl font-black tracking-tight text-sky-700 sm:text-3xl">{Number(mrp.value).toLocaleString("ru-KZ")} ₸</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground">Месячный расчётный показатель</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="overflow-hidden border-0 bg-gradient-to-br from-white to-sky-50/80 ring-1 ring-slate-200/70">
             <CardHeader className="pb-1">
               <CardDescription>МЗП {year}</CardDescription>
-              <CardTitle className="text-2xl text-primary">{Number(mzp.value).toLocaleString("ru-KZ")} ₸</CardTitle>
+              <CardTitle className="text-2xl font-black tracking-tight text-sky-700 sm:text-3xl">{Number(mzp.value).toLocaleString("ru-KZ")} ₸</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground">Минимальная заработная плата</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="overflow-hidden border-0 bg-gradient-to-br from-white to-sky-50/80 ring-1 ring-slate-200/70">
             <CardHeader className="pb-1">
               <CardDescription>ИПН / КПН</CardDescription>
-              <CardTitle className="text-2xl text-primary">
+              <CardTitle className="text-2xl font-black tracking-tight text-sky-700 sm:text-3xl">
                 {ipn ? `${Number(ipn.value).toFixed(0)}%` : "—"}
                 {ipn_high ? `/${Number(ipn_high.value).toFixed(0)}%` : ""}
                 {kpn ? ` / ${Number(kpn.value).toFixed(0)}%` : ""}
@@ -82,10 +82,10 @@ function CurrentRates({ rates }) {
               <p className="text-xs text-muted-foreground">Подоходный / корпоративный</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="overflow-hidden border-0 bg-gradient-to-br from-white to-sky-50/80 ring-1 ring-slate-200/70">
             <CardHeader className="pb-1">
               <CardDescription>НДС</CardDescription>
-              <CardTitle className="text-2xl text-primary">{nds ? `${Number(nds.value).toFixed(0)}%` : "—"}</CardTitle>
+              <CardTitle className="text-2xl font-black tracking-tight text-sky-700 sm:text-3xl">{nds ? `${Number(nds.value).toFixed(0)}%` : "—"}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground">Налог на добавленную стоимость</p>
@@ -255,8 +255,8 @@ export default function Rates() {
         <link rel="canonical" href="https://buhbase.kz/rates" />
       </Helmet>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Справочник ставок</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="page-heading">Справочник ставок</h1>
+        <p className="page-description">
           Актуальные налоговые ставки, МРП и МЗП на {new Date().getFullYear()} год
         </p>
       </div>
