@@ -29,9 +29,11 @@ function NavItem({ to, label, icon: Icon }) {
   return (
     <NavLink
       to={to}
+      aria-label={label}
+      title={label}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+          "flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
           isActive
             ? "bg-primary text-primary-foreground"
             : "text-muted-foreground hover:text-foreground hover:bg-accent"
@@ -43,15 +45,14 @@ function NavItem({ to, label, icon: Icon }) {
     </NavLink>
   );
 }
-
 export default function App() {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-background">
         {/* Шапка */}
         <header className="border-b sticky top-0 z-10 bg-background/95 backdrop-blur">
-          <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 font-bold text-lg">
+          <div className="max-w-6xl mx-auto px-4 min-h-14 flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 font-bold text-lg">
               <BarChart3 className="h-5 w-5 text-primary" />
               <span>BuhBase</span>
               <span className="text-xs font-normal text-muted-foreground hidden sm:inline">
@@ -59,7 +60,10 @@ export default function App() {
               </span>
             </div>
 
-            <nav className="flex items-center gap-1">
+            <nav
+              aria-label="Основная навигация"
+              className="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain"
+            >
               {NAV_ITEMS.map((item) => (
                 <NavItem key={item.to} {...item} />
               ))}
@@ -68,7 +72,7 @@ export default function App() {
         </header>
 
         {/* Контент */}
-        <main className="max-w-6xl mx-auto px-4 py-8">
+        <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
           <Routes>
             <Route path="/" element={<Navigate to="/calendar" replace />} />
             <Route path="/calendar" element={<Calendar />} />
@@ -99,6 +103,7 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Написать в Telegram"
+                aria-label="Написать в Telegram"
                 className="hover:text-foreground transition-colors"
               >
                 <Send className="h-4 w-4" />
@@ -106,6 +111,7 @@ export default function App() {
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
                 title={CONTACT_EMAIL}
+                aria-label={`Написать на ${CONTACT_EMAIL}`}
                 className="hover:text-foreground transition-colors"
               >
                 <Mail className="h-4 w-4" />

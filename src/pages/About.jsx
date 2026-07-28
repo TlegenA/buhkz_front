@@ -64,16 +64,22 @@ function FeedbackForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label className="text-sm font-medium">Имя <span className="text-muted-foreground">(необязательно)</span></label>
+          <label htmlFor="feedback-name" className="text-sm font-medium">Имя <span className="text-muted-foreground">(необязательно)</span></label>
           <Input
+            id="feedback-name"
+            name="name"
+            autoComplete="name"
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
             placeholder="Иван Иванов"
           />
         </div>
         <div className="space-y-1">
-          <label className="text-sm font-medium">Email <span className="text-muted-foreground">(необязательно)</span></label>
+          <label htmlFor="feedback-email" className="text-sm font-medium">Email <span className="text-muted-foreground">(необязательно)</span></label>
           <Input
+            id="feedback-email"
+            name="email"
+            autoComplete="email"
             type="email"
             value={form.email}
             onChange={(e) => set("email", e.target.value)}
@@ -83,8 +89,11 @@ function FeedbackForm() {
       </div>
 
       <div className="space-y-1">
-        <label className="text-sm font-medium">Сообщение <span className="text-destructive">*</span></label>
+        <label htmlFor="feedback-message" className="text-sm font-medium">Сообщение <span className="text-destructive">*</span></label>
         <textarea
+          id="feedback-message"
+          name="message"
+          required
           value={form.message}
           onChange={(e) => set("message", e.target.value)}
           placeholder="Нашли ошибку, есть пожелание или вопрос — пишите..."

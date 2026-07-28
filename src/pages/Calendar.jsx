@@ -108,7 +108,7 @@ export default function Calendar() {
       </div>
 
       {/* Фильтры */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-4">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:flex sm:flex-wrap gap-4">
         <div className="space-y-1.5">
           <Label>Месяц</Label>
           <Select value={month} onValueChange={setMonth}>
