@@ -252,7 +252,7 @@ export default function Rates() {
       <Helmet>
         <title>Налоговые ставки Казахстан 2026 | BuhBase</title>
         <meta name="description" content="Актуальные ставки налогов и взносов Казахстана на 2026 год: КПН, ИПН, НДС, ОПВ, ВОСМС, ОПВР, СО, СН и МРП, МЗП." />
-        <link rel="canonical" href="https://buhbase.kz/rates" />
+        <link rel="canonical" href="https://www.buhbase.kz/rates" />
       </Helmet>
       <div>
         <h1 className="page-heading">Справочник ставок</h1>

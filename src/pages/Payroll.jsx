@@ -377,7 +377,7 @@ export default function PayrollPage() {
       <Helmet>
         <title>Расчётная ведомость зарплаты | BuhBase</title>
         <meta name="description" content="Пакетный расчёт зарплаты всех сотрудников с выгрузкой в Excel. ОПВ, ВОСМС, ИПН, алименты, расходы работодателя. Бесплатно." />
-        <link rel="canonical" href="https://buhbase.kz/payroll" />
+        <link rel="canonical" href="https://www.buhbase.kz/payroll" />
       </Helmet>
       <div>
         <h1 className="page-heading">Расчётная ведомость</h1>

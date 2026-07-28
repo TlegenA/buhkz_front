@@ -525,7 +525,7 @@ export default function BenefitsPage() {
           name="description"
           content="Расчёт пособия по безработице и декретных выплат в Казахстане 2026. Формулы ГФСС: КСУ, коэффициент 45%, пособие по уходу 40% от дохода."
         />
-        <link rel="canonical" href="https://buhbase.kz/benefits" />
+        <link rel="canonical" href="https://www.buhbase.kz/benefits" />
       </Helmet>
 
       <div>

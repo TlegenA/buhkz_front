@@ -135,7 +135,7 @@ export default function AboutPage() {
       <Helmet>
         <title>О проекте | BuhBase</title>
         <meta name="description" content="BuhBase — бесплатный онлайн-сервис для бухгалтеров и предпринимателей Казахстана. Налоговый календарь, калькуляторы, расчётная ведомость." />
-        <link rel="canonical" href="https://buhbase.kz/about" />
+        <link rel="canonical" href="https://www.buhbase.kz/about" />
       </Helmet>
       {/* Заголовок */}
       <div>

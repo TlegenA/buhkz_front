@@ -7,7 +7,7 @@ export default function TermsPage() {
       <Helmet>
         <title>Пользовательское соглашение | BuhBase</title>
         <meta name="description" content="Пользовательское соглашение сервиса BuhBase — условия использования сервиса для бухгалтеров Казахстана" />
-        <link rel="canonical" href="https://buhbase.kz/terms" />
+        <link rel="canonical" href="https://www.buhbase.kz/terms" />
       </Helmet>
 
       <div>
@@ -82,7 +82,7 @@ export default function TermsPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">6. Изменения Соглашения</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Владелец вправе изменять условия Соглашения. Актуальная редакция всегда доступна по адресу: <strong>https://buhbase.kz/terms</strong>. Продолжение использования Сервиса после публикации изменений означает согласие Пользователя с новой редакцией.
+          Владелец вправе изменять условия Соглашения. Актуальная редакция всегда доступна по адресу: <strong>https://www.buhbase.kz/terms</strong>. Продолжение использования Сервиса после публикации изменений означает согласие Пользователя с новой редакцией.
         </p>
       </section>
 

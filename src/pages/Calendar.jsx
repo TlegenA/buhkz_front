@@ -100,7 +100,7 @@ export default function Calendar() {
       <Helmet>
         <title>Налоговый календарь 2026 | BuhBase</title>
         <meta name="description" content="Календарь сроков сдачи отчётности и уплаты налогов в Казахстане на 2026 год. КПН, ИПН, НДС, СН, ОПВ, ВОСМС, ОСМС." />
-        <link rel="canonical" href="https://buhbase.kz/calendar" />
+        <link rel="canonical" href="https://www.buhbase.kz/calendar" />
       </Helmet>
       <div>
         <h1 className="page-heading">Налоговый календарь</h1>

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://buhbase.kz/sitemap.xml
+Sitemap: https://www.buhbase.kz/sitemap.xml

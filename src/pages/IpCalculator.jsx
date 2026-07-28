@@ -341,7 +341,7 @@ export default function IpCalculatorPage() {
       <Helmet>
         <title>Калькулятор налогов ИП Казахстан | BuhBase</title>
         <meta name="description" content="Расчёт налогов для ИП Казахстана: упрощённая декларация (3%) и патент (1%) с учётом ОПВ, ОПВР, СО и ОСМС. Актуальные ставки 2026." />
-        <link rel="canonical" href="https://buhbase.kz/ip" />
+        <link rel="canonical" href="https://www.buhbase.kz/ip" />
       </Helmet>
       <div>
         <h1 className="page-heading">Инструменты для ИП</h1>
