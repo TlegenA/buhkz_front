@@ -504,11 +504,11 @@ export default function CalculatorPage() {
       <Helmet>
         <title>Калькулятор зарплаты Казахстан | BuhBase</title>
         <meta name="description" content="Онлайн-расчёт зарплаты брутто и нетто с учётом ОПВ, ВОСМС, ИПН и алиментов. Обратный расчёт нетто → брутто. Актуальные ставки 2026." />
-        <link rel="canonical" href="https://buhbase.kz/calculator" />
+        <link rel="canonical" href="https://www.buhbase.kz/calculator" />
       </Helmet>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Калькулятор</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="page-heading">Калькулятор</h1>
+        <p className="page-description">
           Расчёт зарплаты, отпускных и больничных по ставкам {new Date().getFullYear()} года
         </p>
       </div>

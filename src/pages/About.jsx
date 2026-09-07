@@ -64,16 +64,22 @@ function FeedbackForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label className="text-sm font-medium">Имя <span className="text-muted-foreground">(необязательно)</span></label>
+          <label htmlFor="feedback-name" className="text-sm font-medium">Имя <span className="text-muted-foreground">(необязательно)</span></label>
           <Input
+            id="feedback-name"
+            name="name"
+            autoComplete="name"
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
             placeholder="Иван Иванов"
           />
         </div>
         <div className="space-y-1">
-          <label className="text-sm font-medium">Email <span className="text-muted-foreground">(необязательно)</span></label>
+          <label htmlFor="feedback-email" className="text-sm font-medium">Email <span className="text-muted-foreground">(необязательно)</span></label>
           <Input
+            id="feedback-email"
+            name="email"
+            autoComplete="email"
             type="email"
             value={form.email}
             onChange={(e) => set("email", e.target.value)}
@@ -83,13 +89,16 @@ function FeedbackForm() {
       </div>
 
       <div className="space-y-1">
-        <label className="text-sm font-medium">Сообщение <span className="text-destructive">*</span></label>
+        <label htmlFor="feedback-message" className="text-sm font-medium">Сообщение <span className="text-destructive">*</span></label>
         <textarea
+          id="feedback-message"
+          name="message"
+          required
           value={form.message}
           onChange={(e) => set("message", e.target.value)}
           placeholder="Нашли ошибку, есть пожелание или вопрос — пишите..."
           rows={4}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
+          className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm shadow-sm placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-sky-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-100"
         />
       </div>
 
@@ -126,11 +135,11 @@ export default function AboutPage() {
       <Helmet>
         <title>О проекте | BuhBase</title>
         <meta name="description" content="BuhBase — бесплатный онлайн-сервис для бухгалтеров и предпринимателей Казахстана. Налоговый календарь, калькуляторы, расчётная ведомость." />
-        <link rel="canonical" href="https://buhbase.kz/about" />
+        <link rel="canonical" href="https://www.buhbase.kz/about" />
       </Helmet>
       {/* Заголовок */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">О проекте</h1>
+        <h1 className="page-heading">О проекте</h1>
         <p className="text-muted-foreground mt-2 leading-relaxed">
           <strong>BuhBase</strong> — бесплатный онлайн-сервис для бухгалтеров и предпринимателей Казахстана.
           Помогает быстро считать налоги, отслеживать дедлайны отчётности и формировать расчётные ведомости

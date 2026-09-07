@@ -8,3 +8,14 @@ dist/
 *.swp
 *.swo
 .vite/
+
+# Generated SEO entry pages
+/calendar/
+/calculator/
+/ip/
+/payroll/
+/rates/
+/benefits/
+/about/
+/privacy/
+/terms/

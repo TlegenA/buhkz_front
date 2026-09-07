@@ -377,11 +377,11 @@ export default function PayrollPage() {
       <Helmet>
         <title>Расчётная ведомость зарплаты | BuhBase</title>
         <meta name="description" content="Пакетный расчёт зарплаты всех сотрудников с выгрузкой в Excel. ОПВ, ВОСМС, ИПН, алименты, расходы работодателя. Бесплатно." />
-        <link rel="canonical" href="https://buhbase.kz/payroll" />
+        <link rel="canonical" href="https://www.buhbase.kz/payroll" />
       </Helmet>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Расчётная ведомость</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="page-heading">Расчётная ведомость</h1>
+        <p className="page-description">
           Пакетный расчёт зарплаты и выгрузка в Excel
         </p>
       </div>
@@ -393,7 +393,7 @@ export default function PayrollPage() {
           <select
             value={month}
             onChange={(e) => { setMonth(e.target.value); setResult(null); }}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm w-36"
+            className="h-11 w-40 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium shadow-sm outline-none transition-all hover:border-slate-300 focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
           >
             {MONTHS.map((name, i) => (
               <option key={i} value={String(i + 1).padStart(2, "0")}>{name}</option>
@@ -405,7 +405,7 @@ export default function PayrollPage() {
           <select
             value={year}
             onChange={(e) => { setYear(e.target.value); setResult(null); }}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm w-24"
+            className="h-11 w-28 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium shadow-sm outline-none transition-all hover:border-slate-300 focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
           >
             {["2025", "2026"].map((y) => <option key={y} value={y}>{y}</option>)}
           </select>

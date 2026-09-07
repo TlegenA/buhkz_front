@@ -7,12 +7,12 @@ export default function PrivacyPage() {
       <Helmet>
         <title>Политика конфиденциальности | BuhBase</title>
         <meta name="description" content="Политика обработки персональных данных и условия использования сервиса BuhBase" />
-        <link rel="canonical" href="https://buhbase.kz/privacy" />
+        <link rel="canonical" href="https://www.buhbase.kz/privacy" />
       </Helmet>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Политика конфиденциальности</h1>
-        <p className="text-muted-foreground mt-1 text-sm">Действует с 6 июля 2026 г. · Версия 1.0</p>
+        <h1 className="page-heading">Политика конфиденциальности</h1>
+        <p className="page-description text-sm">Действует с 6 июля 2026 г. · Версия 1.0</p>
       </div>
 
       <section className="space-y-3">
@@ -135,7 +135,7 @@ export default function PrivacyPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">8. Изменения Политики</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          Владелец оставляет за собой право вносить изменения в настоящую Политику. Актуальная версия всегда доступна по адресу: <strong>https://buhbase.kz/privacy</strong>.
+          Владелец оставляет за собой право вносить изменения в настоящую Политику. Актуальная версия всегда доступна по адресу: <strong>https://www.buhbase.kz/privacy</strong>.
         </p>
       </section>
 

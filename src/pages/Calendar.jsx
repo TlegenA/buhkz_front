@@ -33,7 +33,7 @@ function formatDate(iso) {
 function DeadlineCard({ deadline }) {
   const daysLeft = deadline.days_left;
   return (
-    <Card className={daysLeft <= 7 && daysLeft >= 0 ? "border-red-200 bg-red-50" : ""}>
+    <Card className={daysLeft <= 7 ? "overflow-hidden border-rose-200 bg-gradient-to-br from-white to-rose-50/70" : "overflow-hidden"}>
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-base leading-snug">{deadline.title}</CardTitle>
@@ -127,11 +127,11 @@ export default function Calendar() {
       <Helmet>
         <title>Налоговый календарь 2026 | BuhBase</title>
         <meta name="description" content="Календарь сроков сдачи отчётности и уплаты налогов в Казахстане на 2026 год. КПН, ИПН, НДС, СН, ОПВ, ВОСМС, ОСМС." />
-        <link rel="canonical" href="https://buhbase.kz/calendar" />
+        <link rel="canonical" href="https://www.buhbase.kz/calendar" />
       </Helmet>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Налоговый календарь</h1>
-        <p className="text-muted-foreground mt-1">Дедлайны по сдаче отчётности и уплате налогов</p>
+        <h1 className="page-heading">Налоговый календарь</h1>
+        <p className="page-description">Дедлайны по сдаче отчётности и уплате налогов</p>
       </div>
 
       {reminderError && (
@@ -154,7 +154,7 @@ export default function Calendar() {
       ))}
 
       {/* Фильтры */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-4">
+      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm min-[480px]:grid-cols-2 sm:flex sm:flex-wrap sm:p-5">
         <div className="space-y-1.5">
           <Label>Месяц</Label>
           <Select value={month} onValueChange={setMonth}>
@@ -218,7 +218,7 @@ export default function Calendar() {
 
       {/* Контент */}
       {loading && (
-        <div className="flex items-center gap-2 text-muted-foreground py-12 justify-center">
+        <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white/60 py-16 text-muted-foreground">
           <Clock className="h-5 w-5 animate-spin" />
           <span>Загрузка...</span>
         </div>
@@ -232,14 +232,14 @@ export default function Calendar() {
       )}
 
       {!loading && !error && deadlines.length === 0 && (
-        <div className="text-center py-12 text-muted-foreground">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 py-16 text-center text-muted-foreground">
           <CalendarDays className="h-12 w-12 mx-auto mb-3 opacity-30" />
           <p>В выбранном периоде дедлайнов нет</p>
         </div>
       )}
 
       {!loading && !error && deadlines.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {deadlines.map((d) => (
             <DeadlineCard key={d.id} deadline={d} />
           ))}
