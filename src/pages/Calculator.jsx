@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Calculator, TrendingDown, TrendingUp, AlertCircle, RotateCcw, Umbrella, Stethoscope } from "lucide-react";
+import { Calculator, TrendingDown, TrendingUp, AlertCircle, RotateCcw, Umbrella, Stethoscope, Car } from "lucide-react";
+import TransportCalculator from "@/components/TransportCalculator";
 import { api } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -502,19 +503,19 @@ export default function CalculatorPage() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Калькулятор зарплаты Казахстан | BuhBase</title>
-        <meta name="description" content="Онлайн-расчёт зарплаты брутто и нетто с учётом ОПВ, ВОСМС, ИПН и алиментов. Обратный расчёт нетто → брутто. Актуальные ставки 2026." />
+        <title>Калькулятор зарплаты и налога на транспорт | BuhBase</title>
+        <meta name="description" content="Расчёт зарплаты, отпускных, больничных и налога на транспорт в Казахстане. Транспортный налог за 2025 и 2026 годы с учётом льгот и периода владения." />
         <link rel="canonical" href="https://www.buhbase.kz/calculator" />
       </Helmet>
       <div>
         <h1 className="page-heading">Калькулятор</h1>
         <p className="page-description">
-          Расчёт зарплаты, отпускных и больничных по ставкам {new Date().getFullYear()} года
+          Расчёт зарплаты, отпускных, больничных и налога на транспорт
         </p>
       </div>
 
       <Tabs defaultValue="salary">
-        <TabsList className="w-full overflow-x-auto justify-start sm:justify-center sm:w-auto">
+        <TabsList className="flex w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="salary" className="flex items-center gap-1.5 shrink-0">
             <Calculator className="h-4 w-4" />
             <span className="hidden sm:inline">Зарплата</span>
@@ -531,6 +532,10 @@ export default function CalculatorPage() {
             <Stethoscope className="h-4 w-4" />
             <span className="hidden sm:inline">Больничные</span>
           </TabsTrigger>
+          <TabsTrigger value="transport" className="flex items-center gap-1.5 shrink-0" aria-label="Налог на транспорт">
+            <Car className="h-4 w-4" />
+            <span>Транспорт</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="salary">
@@ -544,6 +549,9 @@ export default function CalculatorPage() {
         </TabsContent>
         <TabsContent value="sick">
           <SickLeaveForm />
+        </TabsContent>
+        <TabsContent value="transport">
+          <TransportCalculator />
         </TabsContent>
       </Tabs>
     </div>

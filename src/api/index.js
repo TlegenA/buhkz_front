@@ -5,12 +5,21 @@ async function request(path, options = {}) {
   const res = await fetch(url, options);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || `HTTP ${res.status}`);
+    const detail = Array.isArray(err.detail)
+      ? err.detail.map((item) => item.msg).join("; ")
+      : err.detail;
+    throw new Error(detail || `HTTP ${res.status}`);
   }
   return res.json();
 }
 
 export const api = {
+  calcTransport: (body) =>
+    request("/calculator/transport", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
   getDeadlines: (params = {}) => {
     const qs = new URLSearchParams(
       Object.fromEntries(Object.entries(params).filter(([, v]) => v))
