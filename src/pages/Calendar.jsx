@@ -20,7 +20,7 @@ function urgencyVariant(daysLeft) {
 }
 
 function urgencyLabel(daysLeft) {
-  if (daysLeft < 0) return `Просрочено на ${Math.abs(daysLeft)} дн.`;
+  if (daysLeft < 0) return "Срок истёк";
   if (daysLeft === 0) return "Сегодня!";
   return `${daysLeft} дн.`;
 }
@@ -64,6 +64,12 @@ function DeadlineCard({ deadline }) {
         {deadline.description && (
           <p className="mt-2 text-sm text-muted-foreground">{deadline.description}</p>
         )}
+        {daysLeft < 0 && deadline.entity_type === "ФЛ" && (
+          <p className="mt-2 text-sm text-muted-foreground">Это не означает наличие задолженности: сайт не проверяет факт оплаты.</p>
+        )}
+        {deadline.source_url?.startsWith("https://") && (
+          <a href={deadline.source_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-primary underline">Официальный источник</a>
+        )}
       </CardContent>
     </Card>
   );
@@ -78,6 +84,27 @@ export default function Calendar() {
   const [deadlines, setDeadlines] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reminders, setReminders] = useState([]);
+  const [reminderError, setReminderError] = useState(false);
+
+  // Без месяца и бизнес-фильтров: API возвращает ближайшие сроки от сегодня.
+  useEffect(() => {
+    let active = true;
+    const refresh = () => api.getDeadlines({ entity_type: "ФЛ" })
+      .then((items) => {
+        if (!active) return;
+        setReminders(items.filter((item) => item.days_left >= 0 && item.days_left <= 30));
+        setReminderError(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setReminders([]);
+        setReminderError(true);
+      });
+    refresh();
+    const timer = setInterval(refresh, 60_000);
+    return () => { active = false; clearInterval(timer); };
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -86,7 +113,7 @@ export default function Calendar() {
       .getDeadlines({
         month: `${year}-${month}`,
         entity_type: entityType === "all" ? "" : entityType,
-        tax_regime: taxRegime === "all" ? "" : taxRegime,
+        tax_regime: entityType === "ФЛ" || taxRegime === "all" ? "" : taxRegime,
       })
       .then(setDeadlines)
       .catch((e) => setError(e.message))
@@ -106,6 +133,25 @@ export default function Calendar() {
         <h1 className="text-2xl font-bold tracking-tight">Налоговый календарь</h1>
         <p className="text-muted-foreground mt-1">Дедлайны по сдаче отчётности и уплате налогов</p>
       </div>
+
+      {reminderError && (
+        <p role="status" className="text-sm text-muted-foreground">Не удалось загрузить ближайшие сроки для физических лиц. Попробуем обновить автоматически.</p>
+      )}
+      {reminders.map((deadline) => (
+        <section key={deadline.id} aria-label="Напоминание об уплате налога" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-slate-900">
+          <p className="text-sm font-medium">Физическим лицам · {urgencyLabel(deadline.days_left)}</p>
+          <h2 className="mt-1 font-semibold">{deadline.title}</h2>
+          <p className="mt-1 text-sm">Не позднее {formatDate(deadline.due_date)}</p>
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer font-medium underline">Подробнее</summary>
+            <p className="mt-2">{deadline.description}</p>
+            <p className="mt-2">Если налог уже уплачен, повторная оплата не требуется. Сайт не проверяет ваши начисления и платежи.</p>
+            {deadline.source_url?.startsWith("https://") && (
+              <a href={deadline.source_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block underline">Официальный источник</a>
+            )}
+          </details>
+        </section>
+      ))}
 
       {/* Фильтры */}
       <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-4">
@@ -140,7 +186,7 @@ export default function Calendar() {
         </div>
 
         <div className="space-y-1.5">
-          <Label>Тип организации</Label>
+          <Label>Налогоплательщик</Label>
           <Select value={entityType} onValueChange={setEntityType}>
             <SelectTrigger className="w-full sm:w-36">
               <SelectValue />
@@ -156,7 +202,7 @@ export default function Calendar() {
 
         <div className="space-y-1.5">
           <Label>Режим налогообложения</Label>
-          <Select value={taxRegime} onValueChange={setTaxRegime}>
+          <Select value={entityType === "ФЛ" ? "all" : taxRegime} onValueChange={setTaxRegime} disabled={entityType === "ФЛ"}>
             <SelectTrigger className="w-full sm:w-40">
               <SelectValue />
             </SelectTrigger>
