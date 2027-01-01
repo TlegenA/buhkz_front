@@ -10,9 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
-const MZP_2026 = 85_000;
-const MRP_2026 = 4_325;
-const MAX_INCOME = 7 * MZP_2026; // 595 000
+const MZP_2027 = 110_000;
+const MRP_SOCIAL_2027 = 4_325;
+const MAX_INCOME = 7 * MZP_2027; // 770 000
 
 function fmt(n) {
   return Math.round(n).toLocaleString("ru-KZ") + " ₸";
@@ -24,21 +24,21 @@ function getKsu(months) {
   if (months < 12) return { ksu: 0.70, duration: 1 };
   if (months < 24) return { ksu: 0.75, duration: 2 };
   if (months < 36) return { ksu: 0.85, duration: 3 };
-  if (months < 48) return { ksu: 0.90, duration: 4 };
-  if (months < 60) return { ksu: 0.95, duration: 5 };
+  if (months < 48) return { ksu: 0.90, duration: 3 };
+  if (months < 60) return { ksu: 0.95, duration: 3 };
   // 60+: базовый 1.00 + 0.02 за каждые 12 мес. свыше 60, max 1.30
   const ksu = Math.min(1.30, 1.00 + Math.floor((months - 60) / 12) * 0.02);
-  return { ksu, duration: 6 };
+  return { ksu, duration: 3 };
 }
 
 const KSU_TABLE = [
   ["6–12 мес.",  "0,70", "1 мес."],
   ["12–24 мес.", "0,75", "2 мес."],
   ["24–36 мес.", "0,85", "3 мес."],
-  ["36–48 мес.", "0,90", "4 мес."],
-  ["48–60 мес.", "0,95", "5 мес."],
-  ["60–72 мес.", "1,00", "6 мес."],
-  ["72+ мес.",   "1,02–1,30", "6 мес."],
+  ["36–48 мес.", "0,90", "3 мес."],
+  ["48–60 мес.", "0,95", "3 мес."],
+  ["60–72 мес.", "1,00", "3 мес."],
+  ["72+ мес.",   "1,02–1,30", "3 мес."],
 ];
 
 // ── Пособие по безработице ──────────────────────────────────────────────────
@@ -65,7 +65,7 @@ function UnemploymentCalc() {
 
     const ksuData = getKsu(monthsVal);
     const effectiveIncome = Math.min(incomeVal, MAX_INCOME);
-    const monthly = effectiveIncome * 0.45 * ksuData.ksu;
+    const monthly = Math.min(effectiveIncome * 0.45 * ksuData.ksu, MAX_INCOME * 0.45) * 0.90;
 
     setError(null);
     setResult({
@@ -88,7 +88,7 @@ function UnemploymentCalc() {
             Параметры расчёта
           </CardTitle>
           <CardDescription>
-            Социальная выплата при потере работы (ГФСС) — формула: доход × 0,45 × КСУ
+            Социальная выплата при потере работы (ГФСС) — формула: доход × 0,45 × КСУ, минус 10% ОПВ. Для новых назначений с 2027 г.; право проверяет ГФСС.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -119,7 +119,7 @@ function UnemploymentCalc() {
                 className="w-32"
               />
               <p className="text-xs text-muted-foreground">
-                Минимальный стаж — 6 месяцев за последние 2 года
+                Минимальный стаж участия — 6 месяцев. При повторном обращении с 2027 года — не ранее 12 месяцев после последней выплаты.
               </p>
             </div>
 
@@ -175,7 +175,7 @@ function UnemploymentCalc() {
                     <TableCell className="text-right font-mono">{result.duration} мес.</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-semibold">Ежемесячная выплата</TableCell>
+                    <TableCell className="font-semibold">Ежемесячно после ОПВ 10%</TableCell>
                     <TableCell className="text-right font-mono font-bold text-green-700 text-base">{fmt(result.monthly)}</TableCell>
                   </TableRow>
                   <TableRow>
@@ -231,15 +231,17 @@ function UnemploymentCalc() {
 // ── Декретные выплаты ───────────────────────────────────────────────────────
 
 const MONTHLY_FIXED = {
-  1: Math.round(5.76 * MRP_2026),  // 24 912
-  2: Math.round(6.81 * MRP_2026),  // 29 426
-  3: Math.round(7.85 * MRP_2026),  // 33 901
-  4: Math.round(8.90 * MRP_2026),  // 38 493
+  1: Math.round(5.76 * MRP_SOCIAL_2027),  // 24 912
+  2: Math.round(6.81 * MRP_SOCIAL_2027),  // 29 426
+  3: Math.round(7.85 * MRP_SOCIAL_2027),  // 33 901
+  4: Math.round(8.90 * MRP_SOCIAL_2027),  // 38 493
 };
 
 function MaternityCalc() {
   const [employed,    setEmployed]    = useState(true);
   const [income,      setIncome]      = useState("200000");
+  const [careIncome, setCareIncome] = useState("200000");
+  const [category, setCategory] = useState("unknown");
   const [complicated, setComplicated] = useState(false);
   const [childNum,    setChildNum]    = useState("1");
   const [result,      setResult]      = useState(null);
@@ -263,14 +265,16 @@ function MaternityCalc() {
       const gross = eff * daysCoeff;
       const opv   = gross * 0.10;
       brPayout   = { gross, opv, net: gross - opv, eff, capped: incomeVal > MAX_INCOME, days: complicated ? 140 : 126 };
-      monthlyGfss = eff * 0.40;
+      monthlyGfss = Math.min(Number(careIncome), MAX_INCOME) * 0.40 * 0.90;
     }
 
-    const birthLump = num >= 4
-      ? Math.round(63 * MRP_2026)   // 272 475
-      : Math.round(38 * MRP_2026);  // 164 350
+    if (category === "unknown") { setError("Уточните категорию социального благополучия для бюджетных пособий."); return; }
+    if (employed && (!Number.isFinite(Number(careIncome)) || Number(careIncome) < 0)) { setError("Введите доход за 24 месяца"); return; }
+    const birthLump = category === "AB" ? 0 : num >= 4
+      ? Math.round(63 * MRP_SOCIAL_2027)   // 272 475
+      : Math.round(38 * MRP_SOCIAL_2027);  // 164 350
 
-    const monthlyAmount = employed ? monthlyGfss : MONTHLY_FIXED[Math.min(num, 4)];
+    const monthlyAmount = employed ? monthlyGfss : category === "AB" ? 0 : MONTHLY_FIXED[Math.min(num, 4)];
 
     setError(null);
     setResult({
@@ -292,12 +296,19 @@ function MaternityCalc() {
             Параметры расчёта
           </CardTitle>
           <CardDescription>
-            Декретные выплаты и пособия при рождении ребёнка в РК (2026)
+            Декретные выплаты и пособия при рождении ребёнка в РК (2027)
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={calculate} className="space-y-5" noValidate>
 
+            <div className="space-y-1.5">
+              <Label>Категория социального благополучия семьи (для бюджетных выплат)</Label>
+              <Select value={category} onValueChange={v => {setCategory(v); setResult(null);}}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                <SelectItem value="unknown">Не знаю</SelectItem><SelectItem value="CDE">C, D или E</SelectItem><SelectItem value="AB">A или B</SelectItem>
+              </SelectContent></Select>
+              <p className="text-xs text-muted-foreground">Расчёт условный, право определяет уполномоченный орган; для страховой выплаты по уходу проверьте стаж участия (24 месяца), мать — получатель, кроме предусмотренных исключений.</p>
+            </div>
             <div className="space-y-1.5">
               <Label>Порядковый номер ребёнка</Label>
               <Select value={childNum} onValueChange={(v) => { setChildNum(v); setResult(null); }}>
@@ -325,7 +336,7 @@ function MaternityCalc() {
             {employed && (
               <>
                 <div className="space-y-1.5">
-                  <Label htmlFor="mat-income">Среднемесячный доход за 12 мес. (тенге)</Label>
+                  <Label htmlFor="mat-income">Среднемесячный доход, с которого уплачены СО, за 12 мес. (тенге)</Label>
                   <Input
                     id="mat-income"
                     type="number" min="0" step="1"
@@ -334,10 +345,11 @@ function MaternityCalc() {
                     placeholder="200 000"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Максимум для расчёта: {fmt(MAX_INCOME)} (7 МЗП)
+                    Предельная база 2027; за прошлые месяцы учитывайте их фактические лимиты: {fmt(MAX_INCOME)} (7 МЗП)
                   </p>
                 </div>
 
+                <div className="space-y-1.5"><Label>Средний доход для ухода за 24 месяца (с учётом фактических СО)</Label><Input type="number" min="0" value={careIncome} onChange={e => {setCareIncome(e.target.value); setResult(null);}}/></div>
                 <div className="flex items-center gap-2">
                   <Checkbox
                     id="mat-complicated"
@@ -464,7 +476,7 @@ function MaternityCalc() {
                   <TableRow>
                     <TableCell className="text-muted-foreground">
                       {result.employed
-                        ? "40% от дохода (ГФСС)"
+                        ? "40% от дохода до удержания ОПВ (ГФСС)"
                         : `${result.childNum >= 4 ? "4-й+" : result.childNum + "-й"} ребёнок — фиксированное`}
                     </TableCell>
                     <TableCell className="text-right font-mono font-bold text-green-700 text-base">
@@ -520,10 +532,10 @@ export default function BenefitsPage() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Калькулятор пособий Казахстан 2026 | BuhBase</title>
+        <title>Калькулятор пособий Казахстан 2027 | BuhBase</title>
         <meta
           name="description"
-          content="Расчёт пособия по безработице и декретных выплат в Казахстане 2026. Формулы ГФСС: КСУ, коэффициент 45%, пособие по уходу 40% от дохода."
+          content="Расчёт пособия по безработице и декретных выплат в Казахстане 2027. Формулы ГФСС: КСУ, коэффициент 45%, пособие по уходу 40% от дохода до удержания ОПВ."
         />
         <link rel="canonical" href="https://www.buhbase.kz/benefits" />
       </Helmet>
