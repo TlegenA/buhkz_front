@@ -11,8 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 
-const MRP_2026 = 4_325;
-const NDS_THRESHOLD = 10_000 * MRP_2026; // 43 250 000 тг (снижен с 20 000 МРП с 2026 г.)
+const MRP_2027 = 4_693;
+const NDS_THRESHOLD = 10_000 * MRP_2027; // 46 930 000 тг (снижен с 20 000 МРП с 2026 г.)
 
 function fmt(n) {
   return n?.toLocaleString("ru-KZ") + " ₸";
@@ -29,7 +29,11 @@ function pctColor(pct) {
 
 function IpTaxForm() {
   const [income, setIncome] = useState("5000000");
-  const [mode, setMode] = useState("simplified");
+  const mode = "simplified";
+  const [year, setYear] = useState("2027");
+  const [social, setSocial] = useState("110000");
+  const [prior, setPrior] = useState("0");
+  const [rate, setRate] = useState("4");
   const [months, setMonths] = useState("6");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -38,14 +42,14 @@ function IpTaxForm() {
   async function handleSubmit(e) {
     e.preventDefault();
     const val = Number(income);
-    if (!val || val <= 0) {
+    if (income === "" || !Number.isFinite(val) || val < 0) {
       setError("Введите корректную сумму дохода");
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      setResult(await api.calcIp({ income: val, mode, months: Number(months) }));
+      setResult(await api.calcIp({ income: val, mode, months: Number(months), year: Number(year), social_income: Number(social), prior_income: Number(prior), rate: Number(rate) }));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -53,8 +57,8 @@ function IpTaxForm() {
     }
   }
 
-  const limitPct = result ? Math.min(100, (result.income / result.income_limit) * 100) : 0;
-  const isOverLimit = result && result.income > result.income_limit;
+  const limitPct = result ? Math.min(100, ((result.income + Number(prior)) / result.income_limit) * 100) : 0;
+  const isOverLimit = result && result.income + Number(prior) > result.income_limit;
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -65,22 +69,22 @@ function IpTaxForm() {
             Параметры расчёта
           </CardTitle>
           <CardDescription>
-            Расчёт налогов ИП по НК РК 2026 г.
+            Расчёт налогов ИП по НК РК 2026–2027 гг.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            <div className="space-y-1.5">
-              <Label>Режим налогообложения</Label>
-              <Select value={mode} onValueChange={(v) => { setMode(v); setResult(null); }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="simplified">Упрощённая декларация (4%) — форма 910</SelectItem>
-                  <SelectItem value="patent">Патент (1%) — форма 911</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="space-y-2">
+              <Label>Год — упрощённая декларация (910.00)</Label>
+              <Select value={year} onValueChange={v => {setYear(v); setResult(null);}}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="2026">2026</SelectItem><SelectItem value="2027">2027</SelectItem></SelectContent></Select>
+              <Label>Ставка по решению маслихата, % (2–6; базовая 4)</Label>
+              <Input type="number" min="2" max="6" step="0.1" value={rate} onChange={e => {setRate(e.target.value); setResult(null);}}/>
+              <Label>Доход с начала года до выбранного периода</Label>
+              <Input type="number" min="0" value={prior} onChange={e => {setPrior(e.target.value); setResult(null);}}/>
+              <Label>Заявленный месячный доход для социальных платежей</Label>
+              <Input type="number" min="0" value={social} onChange={e => {setSocial(e.target.value); setResult(null);}}/>
+              <p className="text-xs text-muted-foreground">СО рассчитаны с заявленного дохода без вычета ОПВ; уточните применимое разъяснение КГД. Только действующий ИП без льгот.</p>
             </div>
-
             <div className="space-y-1.5">
               <Label>Период (месяцев)</Label>
               <Select value={months} onValueChange={(v) => { setMonths(v); setResult(null); }}>
@@ -158,7 +162,7 @@ function IpTaxForm() {
                 <TableBody>
                   <TableRow>
                     <TableCell className="text-muted-foreground">
-                      {result.mode === "simplified" ? "Единый налог (4%)" : "Стоимость патента (1%)"}
+                      {result.mode === "simplified" ? "Налог по выбранной ставке" : "Стоимость патента (1%)"}
                     </TableCell>
                     <TableCell className="text-right font-mono text-orange-600">{fmt(result.ip_tax)}</TableCell>
                   </TableRow>
@@ -167,7 +171,7 @@ function IpTaxForm() {
                     <TableCell className="text-right font-mono text-orange-600">{fmt(result.opv)}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="text-muted-foreground">ОПВР за себя (3.5%)</TableCell>
+                    <TableCell className="text-muted-foreground">ОПВР за себя</TableCell>
                     <TableCell className="text-right font-mono text-orange-600">{fmt(result.opvr)}</TableCell>
                   </TableRow>
                   <TableRow>
@@ -175,7 +179,7 @@ function IpTaxForm() {
                     <TableCell className="text-right font-mono text-orange-600">{fmt(result.osms)}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="text-muted-foreground">СО за себя (5% от дохода − ОПВ)</TableCell>
+                    <TableCell className="text-muted-foreground">СО за себя (5% от заявленной базы)</TableCell>
                     <TableCell className="text-right font-mono text-orange-600">{fmt(result.so)}</TableCell>
                   </TableRow>
                   <TableRow>
@@ -200,7 +204,7 @@ function IpTaxForm() {
           <Card>
             <CardContent className="pt-4 space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Лимит дохода за период</span>
+                <span className="text-muted-foreground">Годовой лимит дохода</span>
                 <span className="font-mono">{fmt(result.income_limit)}</span>
               </div>
               <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
@@ -213,7 +217,7 @@ function IpTaxForm() {
                 <span>{limitPct.toFixed(1)}% использовано</span>
                 <span>
                   {isOverLimit
-                    ? <span className="text-red-600 font-medium">Лимит превышен на {fmt(result.income - result.income_limit)}</span>
+                    ? <span className="text-red-600 font-medium">Лимит превышен на {fmt(result.income + Number(prior) - result.income_limit)}</span>
                     : <>Остаток: {fmt(result.income_remaining)}</>}
                 </span>
               </div>
@@ -239,7 +243,7 @@ function NdsThresholdCalc() {
   const amount = Number(turnover) || 0;
   const pct = Math.min(100, (amount / NDS_THRESHOLD) * 100);
   const remaining = Math.max(0, NDS_THRESHOLD - amount);
-  const exceeded = amount >= NDS_THRESHOLD;
+  const exceeded = amount > NDS_THRESHOLD;
 
   return (
     <div className="max-w-xl space-y-6">
@@ -250,10 +254,11 @@ function NdsThresholdCalc() {
             Контроль порога НДС
           </CardTitle>
           <CardDescription>
-            При превышении 10 000 МРП ({fmt(NDS_THRESHOLD)}) в год необходима постановка на учёт по НДС
+            На общеустановленном режиме за 2027 год: при превышении 10 000 МРП ({fmt(NDS_THRESHOLD)}) в год необходима постановка на учёт по НДС
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
+          <p className="text-sm text-muted-foreground">Не применяется к плательщикам СНР на упрощённой декларации; импорт и НДС за нерезидента рассматриваются отдельно.</p>
           <div className="space-y-1.5">
             <Label htmlFor="turnover">Годовой оборот (тенге)</Label>
             <Input
@@ -308,8 +313,7 @@ function NdsThresholdCalc() {
                 <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                   <ShieldAlert className="h-4 w-4 mt-0.5 shrink-0" />
                   <span>
-                    Порог превышен. Необходимо встать на учёт по НДС в течение 10 рабочих дней
-                    (ст. 82 НК РК). Ставка НДС — 16%.
+                    Порог превышен. Необходимо встать на учёт по НДС в течение 5 рабочих дней; если превышение известно заранее — до сделки. Ставка НДС — 16%.
                   </span>
                 </div>
               ) : pct >= 85 ? (
@@ -340,7 +344,7 @@ export default function IpCalculatorPage() {
     <div className="space-y-6">
       <Helmet>
         <title>Калькулятор налогов ИП Казахстан | BuhBase</title>
-        <meta name="description" content="Расчёт налогов для ИП Казахстана: упрощённая декларация (3%) и патент (1%) с учётом ОПВ, ОПВР, СО и ОСМС. Актуальные ставки 2026." />
+        <meta name="description" content="Расчёт налогов для ИП Казахстана: упрощённая декларация, региональная ставка с учётом ОПВ, ОПВР, СО и ОСМС. Актуальные ставки 2027." />
         <link rel="canonical" href="https://www.buhbase.kz/ip" />
       </Helmet>
       <div>

@@ -250,8 +250,8 @@ export default function Rates() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Налоговые ставки Казахстан 2026 | BuhBase</title>
-        <meta name="description" content="Актуальные ставки налогов и взносов Казахстана на 2026 год: КПН, ИПН, НДС, ОПВ, ВОСМС, ОПВР, СО, СН и МРП, МЗП." />
+        <title>Налоговые ставки Казахстан 2027 | BuhBase</title>
+        <meta name="description" content="Актуальные ставки налогов и взносов Казахстана на 2027 год: КПН, ИПН, НДС, ОПВ, ВОСМС, ОПВР, СО, СН и МРП, МЗП." />
         <link rel="canonical" href="https://www.buhbase.kz/rates" />
       </Helmet>
       <div>

@@ -42,7 +42,7 @@ function EmployeeTable({ employees, onUpdate, onRemove, onAdd }) {
               Сотрудники
             </CardTitle>
             <CardDescription className="mt-1">
-              Список сохраняется в браузере автоматически. Чтобы восстановить сотрудников из прошлого месяца — нажмите «Импорт» и загрузите ранее скачанную ведомость .xlsx.
+              Список сохраняется в браузере автоматически. Подтверждённый социальный вычет указывайте в тенге; исходные данные передаются на сервер при расчёте и экспорте. Чтобы восстановить сотрудников из прошлого месяца — нажмите «Импорт» и загрузите ранее скачанную ведомость .xlsx.
             </CardDescription>
           </div>
           <Button size="sm" onClick={onAdd} className="shrink-0">
@@ -64,7 +64,9 @@ function EmployeeTable({ employees, onUpdate, onRemove, onAdd }) {
                 <TableHead className="min-w-48">ФИО</TableHead>
                 <TableHead className="min-w-36 hidden sm:table-cell">Должность</TableHead>
                 <TableHead className="min-w-36">Оклад (брутто)</TableHead>
-                <TableHead className="text-center min-w-20">Дети</TableHead>
+                <TableHead className="text-center min-w-20">Соц. вычет, ₸</TableHead>
+                <TableHead>База ИПН с начала года</TableHead>
+                <TableHead>Без ОПВР</TableHead>
                 <TableHead className="text-center min-w-24">Алименты</TableHead>
                 <TableHead className="w-10"></TableHead>
               </TableRow>
@@ -107,17 +109,18 @@ function EmployeeTable({ employees, onUpdate, onRemove, onAdd }) {
                     <Input
                       type="number"
                       min="0"
-                      max="10"
-                      value={emp.children || ""}
+                      value={emp.social_deduction || ""}
                       onKeyDown={blockNonNumeric}
                       onChange={(e) => {
-                        const val = Math.min(10, Math.max(0, Math.floor(Number(e.target.value) || 0)));
-                        onUpdate(emp.id, { children: val });
+                        const val = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                        onUpdate(emp.id, { social_deduction: val });
                       }}
                       placeholder="0"
                       className="h-8 w-14 text-center mx-auto"
                     />
                   </TableCell>
+                  <TableCell><Input type="number" min="0" value={emp.taxable_ytd || ""} onChange={e => onUpdate(emp.id, {taxable_ytd: Math.max(0, Math.floor(Number(e.target.value) || 0))})}/></TableCell>
+                  <TableCell><input type="checkbox" checked={!!emp.opvr_exempt} onChange={e => onUpdate(emp.id, {opvr_exempt: e.target.checked})}/></TableCell>
                   <TableCell className="text-center">
                     <Input
                       type="number"
@@ -265,10 +268,10 @@ function PayrollSheet({ result, period }) {
 
 // ─── Экспорт в Excel (через backend / openpyxl) ───────────────────────────────
 
-async function exportToExcel(employees, period, setExporting) {
+async function exportToExcel(employees, period, year, setExporting) {
   setExporting(true);
   try {
-    const blob = await api.exportPayroll({ employees, period });
+    const blob = await api.exportPayroll({ employees, period, year: Number(year) });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -295,7 +298,9 @@ async function parseImportFile(file) {
         name: String(row.name || ""),
         position: String(row.position || ""),
         gross_salary: Number(row.gross_salary) || 0,
-        children: Number(row.children) || 0,
+        social_deduction: Number(row.social_deduction) || 0,
+        taxable_ytd: Number(row.taxable_ytd) || 0,
+        opvr_exempt: row.opvr_exempt === true || row.opvr_exempt === 1,
         alimony_children: Number(row.alimony_children) || 0,
       })
     );
@@ -326,7 +331,7 @@ async function parseImportFile(file) {
 
 export default function PayrollPage() {
   const now = new Date();
-  const [year, setYear] = useState(String(now.getFullYear()));
+  const [year, setYear] = useState(now.getFullYear() === 2026 ? "2026" : "2027");
   const [month, setMonth] = useState(String(now.getMonth() + 1).padStart(2, "0"));
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -347,7 +352,7 @@ export default function PayrollPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.calcPayroll({ employees: valid });
+      const data = await api.calcPayroll({ employees: valid, year: Number(year) });
       setResult(data);
     } catch (e) {
       setError(e.message);
@@ -382,7 +387,7 @@ export default function PayrollPage() {
       <div>
         <h1 className="page-heading">Расчётная ведомость</h1>
         <p className="page-description">
-          Пакетный расчёт зарплаты и выгрузка в Excel
+          Пакетный расчёт зарплаты работников на ОУР и выгрузка в Excel. Проверьте накопленную налоговую базу каждого сотрудника при смене месяца или года.
         </p>
       </div>
 
@@ -407,7 +412,7 @@ export default function PayrollPage() {
             onChange={(e) => { setYear(e.target.value); setResult(null); }}
             className="h-11 w-28 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium shadow-sm outline-none transition-all hover:border-slate-300 focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
           >
-            {["2025", "2026"].map((y) => <option key={y} value={y}>{y}</option>)}
+            {["2026", "2027"].map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
         <div className="flex items-center gap-2 ml-auto flex-wrap justify-end">
@@ -430,7 +435,7 @@ export default function PayrollPage() {
             <Button
               variant="outline"
               disabled={exporting}
-              onClick={() => exportToExcel(employees.filter(e => e.gross_salary > 0), period, setExporting)}
+              onClick={() => exportToExcel(employees.filter(e => e.gross_salary > 0), period, year, setExporting)}
             >
               <Download className="h-4 w-4 mr-1.5" />
               {exporting ? "Формирую..." : <><span className="hidden sm:inline">Скачать</span> Excel</>}

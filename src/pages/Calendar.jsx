@@ -120,13 +120,13 @@ export default function Calendar() {
       .finally(() => setLoading(false));
   }, [year, month, entityType, taxRegime]);
 
-  const years = ["2025", "2026"];
+  const years = ["2025", "2026", "2027"];
 
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Налоговый календарь 2026 | BuhBase</title>
-        <meta name="description" content="Календарь сроков сдачи отчётности и уплаты налогов в Казахстане на 2026 год. КПН, ИПН, НДС, СН, ОПВ, ВОСМС, ОСМС." />
+        <title>Налоговый календарь 2027 | BuhBase</title>
+        <meta name="description" content="Календарь сроков сдачи отчётности и уплаты налогов в Казахстане на 2027 год. КПН, ИПН, НДС, СН, ОПВ, ВОСМС, ОСМС." />
         <link rel="canonical" href="https://www.buhbase.kz/calendar" />
       </Helmet>
       <div>

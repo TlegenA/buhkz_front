@@ -64,7 +64,7 @@ function SalaryResults({ result }) {
               <ResultRow label="− ОПВ (10%)" value={result.opv} variant="deduction" />
               <ResultRow label="− ВОСМС работника (2%)" value={result.osms_employee} variant="deduction" />
               <ResultRow label="  База ИПН" value={result.ipn_base} />
-              <ResultRow label={`− ИПН (${result.ipn_base > 1000000 ? "10%/15%" : "10%"})`} value={result.ipn} variant="deduction" />
+              <ResultRow label="− ИПН (годовая шкала 10%/15%)" value={result.ipn} variant="deduction" />
               <ResultRow label="На руки (net)" value={result.net_salary} variant="net" />
               {(result.alimony > 0 || result.executor_fee > 0) && (
                 <>
@@ -99,7 +99,7 @@ function SalaryResults({ result }) {
             </TableHeader>
             <TableBody>
               <ResultRow label="Оклад" value={result.gross} />
-              <ResultRow label="+ ОПВР (3.5%)" value={result.employer.opvr} variant="employer" />
+              <ResultRow label="+ ОПВР" value={result.employer.opvr} variant="employer" />
               <ResultRow label="+ СО (5%)" value={result.employer.so} variant="employer" />
               <ResultRow label="+ ООСМС работодателя (3%)" value={result.employer.osms_employer} variant="employer" />
               <ResultRow label="+ СН (6%)" value={result.employer.sn} variant="employer" />
@@ -115,9 +115,12 @@ function SalaryResults({ result }) {
 function SalaryForm({ mode }) {
   const isReverse = mode === "reverse";
   const [value, setValue] = useState("200000");
-  const [hasChild, setHasChild] = useState(false);
-  const [childrenCount, setChildrenCount] = useState("1");
-  const [entityType, setEntityType] = useState("ТОО");
+  const [year, setYear] = useState("2027");
+  const [ytd, setYtd] = useState("0");
+  const [deduction, setDeduction] = useState("0");
+  const [opvrExempt, setOpvrExempt] = useState(false);
+  const [baseDeduction, setBaseDeduction] = useState(true);
+  const [partial, setPartial] = useState(false);
   const [hasAlimony, setHasAlimony] = useState(false);
   const [alimonyChildren, setAlimonyChildren] = useState("1");
   const [result, setResult] = useState(null);
@@ -135,9 +138,8 @@ function SalaryForm({ mode }) {
     setError(null);
     try {
       const payload = {
-        has_child_deduction: hasChild,
-        children_count: hasChild ? Number(childrenCount) : 0,
-        entity_type: entityType,
+        year: Number(year), taxable_ytd: Number(ytd), social_deduction: Number(deduction),
+        opvr_exempt: opvrExempt, apply_base_deduction: baseDeduction, sn_partial_month: partial,
         alimony_children: hasAlimony ? Number(alimonyChildren) : 0,
       };
       const data = isReverse
@@ -178,35 +180,21 @@ function SalaryForm({ mode }) {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <Label>Тип организации</Label>
-              <Select value={entityType} onValueChange={setEntityType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ТОО">ТОО</SelectItem>
-                  <SelectItem value="ИП">ИП</SelectItem>
+            <div className="space-y-2">
+              <Label>Налоговый год (работник ТОО на ОУР)</Label>
+              <Select value={year} onValueChange={(v) => { setYear(v); setResult(null); }}>
+                <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                  <SelectItem value="2026">2026</SelectItem><SelectItem value="2027">2027</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Checkbox id={`hasChild-${mode}`} checked={hasChild} onCheckedChange={setHasChild} />
-                <Label htmlFor={`hasChild-${mode}`} className="cursor-pointer">
-                  Вычет на детей-инвалидов (882 МРП/год)
-                </Label>
-              </div>
-              {hasChild && (
-                <div className="ml-6 space-y-1.5">
-                  <Label>Количество детей</Label>
-                  <Input
-                    type="number" min="1" max="10"
-                    value={childrenCount}
-                    onChange={(e) => setChildrenCount(e.target.value)}
-                    className="w-24"
-                  />
-                </div>
-              )}
+              <Label>Облагаемый доход с начала года до текущего месяца</Label>
+              <Input type="number" min="0" value={ytd} onChange={e => setYtd(e.target.value)} />
+              <Label>Подтверждённый дополнительный социальный вычет в тенге</Label>
+              <Input type="number" min="0" value={deduction} onChange={e => setDeduction(e.target.value)} />
+              <Label className="flex items-center gap-2"><Checkbox checked={baseDeduction} onCheckedChange={setBaseDeduction}/>Применить базовый вычет 30 МРП</Label>
+              <Label className="flex items-center gap-2"><Checkbox checked={opvrExempt} onCheckedChange={setOpvrExempt}/>Работник освобождён от ОПВР</Label>
+              <Label className="flex items-center gap-2"><Checkbox checked={partial} onCheckedChange={setPartial}/>Месяц приёма или увольнения (без минимальной базы СН)</Label>
+              <p className="text-xs text-muted-foreground">Обычный случай, без иных льгот по ОПВ и ОСМС. Введите ИПН-базу прошлых месяцев, а не сумму окладов.</p>
             </div>
 
             <div className="space-y-3">
@@ -223,7 +211,7 @@ function SalaryForm({ mode }) {
                     <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="1">1 ребёнок — 25%</SelectItem>
-                      <SelectItem value="2">2 детей — 33%</SelectItem>
+                      <SelectItem value="2">2 детей — 1/3</SelectItem>
                       <SelectItem value="3">3 и более — 50%</SelectItem>
                     </SelectContent>
                   </Select>
@@ -253,7 +241,8 @@ function SalaryForm({ mode }) {
 }
 
 function VacationForm() {
-  const [gross, setGross] = useState("200000");
+  const [gross, setGross] = useState("2400000");
+  const [worked, setWorked] = useState("247");
   const [days, setDays] = useState("24");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -270,7 +259,7 @@ function VacationForm() {
     setLoading(true);
     setError(null);
     try {
-      setResult(await api.calcVacation({ gross_monthly: grossVal, vacation_days: daysVal }));
+      setResult(await api.calcVacation({ earnings: grossVal, worked_days: Number(worked), vacation_days: daysVal }));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -286,12 +275,12 @@ function VacationForm() {
             <Umbrella className="h-5 w-5" />
             Параметры расчёта
           </CardTitle>
-          <CardDescription>Расчёт отпускных по ст. 109 ТК РК</CardDescription>
+          <CardDescription>По правилам исчисления средней заработной платы</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor="vac-gross">Среднемесячный оклад (тенге)</Label>
+              <Label htmlFor="vac-gross">Учитываемый заработок за расчётный период (тенге)</Label>
               <Input
                 id="vac-gross"
                 type="number" min="0" step="1"
@@ -300,8 +289,11 @@ function VacationForm() {
                 placeholder="200 000"
               />
             </div>
+            <div className="space-y-1.5"><Label>Фактически отработанные дни расчётного периода (12 месяцев или фактический период)</Label>
+              <Input type="number" min="1" max="366" value={worked} onChange={e => setWorked(e.target.value)} />
+            </div>
             <div className="space-y-1.5">
-              <Label htmlFor="vac-days">Количество дней отпуска</Label>
+              <Label htmlFor="vac-days">Рабочие дни, приходящиеся на отпуск</Label>
               <Input
                 id="vac-days"
                 type="number" min="1" max="365" step="1"
@@ -309,7 +301,7 @@ function VacationForm() {
                 onChange={(e) => setDays(e.target.value)}
                 className="w-32"
               />
-              <p className="text-xs text-muted-foreground">Минимум 24 календарных дня (ст. 101 ТК РК)</p>
+              <p className="text-xs text-muted-foreground">Оплате подлежат рабочие дни по графику в период отпуска.</p>
             </div>
 
             {error && (
@@ -342,7 +334,7 @@ function VacationForm() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <ResultRow label="Среднемесячный оклад" value={result.gross_monthly} />
+                <ResultRow label="Заработок за период" value={result.gross_monthly} />
                 <TableRow>
                   <TableCell className="text-muted-foreground">Среднедневной заработок</TableCell>
                   <TableCell className="text-right font-mono">{fmt(result.avg_daily)}</TableCell>
@@ -365,9 +357,10 @@ function VacationForm() {
 }
 
 function SickLeaveForm() {
-  const [gross, setGross] = useState("200000");
+  const [gross, setGross] = useState("2400000");
+  const [worked, setWorked] = useState("247");
   const [days, setDays] = useState("10");
-  const [seniority, setSeniority] = useState("10");
+  const [year, setYear] = useState("2027");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -384,9 +377,8 @@ function SickLeaveForm() {
     setError(null);
     try {
       setResult(await api.calcSickLeave({
-        gross_monthly: grossVal,
-        sick_days: daysVal,
-        seniority_years: Number(seniority),
+        earnings: grossVal, worked_days: Number(worked),
+        sick_days: daysVal, year: Number(year),
       }));
     } catch (err) {
       setError(err.message);
@@ -403,12 +395,12 @@ function SickLeaveForm() {
             <Stethoscope className="h-5 w-5" />
             Параметры расчёта
           </CardTitle>
-          <CardDescription>Расчёт больничных по ст. 133 Социального кодекса РК</CardDescription>
+          <CardDescription>Общий случай: ст. 133 ТК РК; лимит 25 МРП в месяц. Исключения не охвачены.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div className="space-y-1.5">
-              <Label htmlFor="sick-gross">Среднемесячный оклад (тенге)</Label>
+              <Label htmlFor="sick-gross">Учитываемый заработок за расчётный период (тенге)</Label>
               <Input
                 id="sick-gross"
                 type="number" min="0" step="1"
@@ -417,8 +409,11 @@ function SickLeaveForm() {
                 placeholder="200 000"
               />
             </div>
+            <div className="space-y-1.5"><Label>Фактически отработанные дни расчётного периода (12 месяцев или фактический период)</Label>
+              <Input type="number" min="1" max="366" value={worked} onChange={e => setWorked(e.target.value)} />
+            </div>
             <div className="space-y-1.5">
-              <Label htmlFor="sick-days">Дней нетрудоспособности</Label>
+              <Label htmlFor="sick-days">Рабочих дней нетрудоспособности в одном месяце</Label>
               <Input
                 id="sick-days"
                 type="number" min="1" max="365" step="1"
@@ -427,18 +422,11 @@ function SickLeaveForm() {
                 className="w-32"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label>Непрерывный трудовой стаж</Label>
-              <Select value={seniority} onValueChange={setSeniority}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="0.5">До 1 года — 60%</SelectItem>
-                  <SelectItem value="3">От 1 до 5 лет — 80%</SelectItem>
-                  <SelectItem value="10">Свыше 5 лет — 100%</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="space-y-1.5"><Label>Год</Label>
+              <Select value={year} onValueChange={setYear}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                <SelectItem value="2026">2026</SelectItem><SelectItem value="2027">2027</SelectItem>
+              </SelectContent></Select>
             </div>
-
             {error && (
               <div className="flex items-center gap-2 text-destructive text-sm">
                 <AlertCircle className="h-4 w-4" />{error}
@@ -469,13 +457,13 @@ function SickLeaveForm() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <ResultRow label="Среднемесячный оклад" value={result.gross_monthly} />
+                <ResultRow label="Заработок за период" value={result.gross_monthly} />
                 <TableRow>
                   <TableCell className="text-muted-foreground">Среднедневной заработок</TableCell>
                   <TableCell className="text-right font-mono">{fmt(result.avg_daily)}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell className="text-muted-foreground">Дней нетрудоспособности</TableCell>
+                  <TableCell className="text-muted-foreground">Рабочих дней нетрудоспособности в одном месяце</TableCell>
                   <TableCell className="text-right font-mono">{result.sick_days} дн.</TableCell>
                 </TableRow>
                 <TableRow>
@@ -504,7 +492,7 @@ export default function CalculatorPage() {
     <div className="space-y-6">
       <Helmet>
         <title>Калькулятор зарплаты и налога на транспорт | BuhBase</title>
-        <meta name="description" content="Расчёт зарплаты, отпускных, больничных и налога на транспорт в Казахстане. Транспортный налог за 2025 и 2026 годы с учётом льгот и периода владения." />
+        <meta name="description" content="Расчёт зарплаты, отпускных, больничных и налога на транспорт в Казахстане. Транспортный налог за 2025–2027 годы с учётом льгот и периода владения." />
         <link rel="canonical" href="https://www.buhbase.kz/calculator" />
       </Helmet>
       <div>

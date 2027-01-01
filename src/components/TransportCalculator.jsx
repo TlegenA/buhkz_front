@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 const selectClass = "flex min-h-11 w-full min-w-0 rounded-xl border border-input bg-white px-3 py-2 text-sm";
 const money = (value) => new Intl.NumberFormat("ru-KZ", { maximumFractionDigits: 2 }).format(value) + " ₸";
 const initial = {
-  tax_year: "2026", engine_cc: "", manufacture_year: "", acquired_on: "", disposed_on: "",
+  tax_year: "2027", engine_cc: "", manufacture_year: "", acquired_on: "", disposed_on: "",
   post_2013_import_or_production: "", exemption: "none", exemption_vehicle_confirmed: false,
   exemption_from: "", exemption_to: "",
 };
@@ -73,6 +73,7 @@ export default function TransportCalculator() {
                 <select id="transport-year" className={selectClass} value={form.tax_year} onChange={(e) => change("tax_year", e.target.value)}>
                   <option value="2025">2025 — уплата в 2026 году</option>
                   <option value="2026">2026 — уплата в 2027 году</option>
+                  <option value="2027">2027 — уплата в 2028 году</option>
                 </select>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -163,7 +164,7 @@ export default function TransportCalculator() {
         <Card>
           <CardHeader><CardTitle className="text-base">Правила и ограничения</CardTitle></CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
-            <p>За 2025 год — МРП 3 932 ₸, без возрастной скидки. За 2026 год — МРП 4 325 ₸: до 10 лет включительно коэффициент 1; свыше 10 до 20 лет включительно — 0,7; свыше 20 — 0,5.</p>
+            <p>За 2025 год — МРП 3 932 ₸, без возрастной скидки. За 2026 год — МРП 4 325 ₸, за 2027 — 4 693 ₸. С 2026 года: до 10 лет включительно коэффициент 1; свыше 10 до 20 лет включительно — 0,7; свыше 20 — 0,5.</p>
             <p>Доплата 7 ₸ за каждый см³ сверх нижней границы диапазона применяется при объёме свыше 1 500 см³. Коэффициент применяется к сумме ставки и доплаты.</p>
             <p>Расчёт не предназначен для электромобилей без ДВС, грузовиков, автобусов, специального транспорта, льгот КФХ и периода угона. Для них необходим отдельный расчёт по сведениям КГД. Гибриды рассчитываются по объёму ДВС.</p>
             <details>
